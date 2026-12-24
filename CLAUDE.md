@@ -90,7 +90,8 @@ nothing.
 
 1. Change lands via PR to `main`.
 2. Version commit directly on `main`: flip `## [Unreleased]` to
-   `## [x.y.z] - DATE` in `CHANGELOG.md`, bump `package.json` + lockfile.
+   `## [x.y.z] - DATE` in `CHANGELOG.md`, bump `package.json` + lockfile and the
+   `version` in `src/index.ts`.
 3. `git tag vx.y.z && git push origin vx.y.z`.
 
 **Pushing the tag publishes.** `.github/workflows/release.yml` fires on

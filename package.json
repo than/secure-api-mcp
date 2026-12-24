@@ -1,6 +1,6 @@
 {
   "name": "@than/secure-api-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Secure secret proxy MCP server for Claude Code",
   "type": "module",
   "engines": {

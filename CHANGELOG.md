@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.1] - 2026-12-24
 
 ### Fixed
 
 - `api_call` works on Node 22 and 24. Every request there failed with `fetch failed`, because Node's built-in `fetch` rejects the `undici` 8 `Agent` used for IP pinning. `fetch` and `Agent` now come from the same package. The existing tests stubbed `fetch` and passed regardless; new tests send requests over a real socket and fail against the previous code on both versions.
+- The server reports its real version to MCP clients. It was hardcoded to `1.1.0`.
 
 ### Security
 
