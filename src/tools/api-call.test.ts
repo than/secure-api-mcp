@@ -6,6 +6,12 @@ vi.mock("../security/url-validator.js");
 vi.mock("../env-loader.js");
 vi.mock("../security/path-validator.js");
 
+const mockFetch = vi.hoisted(() => vi.fn());
+vi.mock("undici", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("undici")>()),
+  fetch: mockFetch,
+}));
+
 const { auditLog } = await import("../security/audit.js");
 const { validateUrl } = await import("../security/url-validator.js");
 const { loadEnvChecked } = await import("../env-loader.js");
@@ -21,10 +27,6 @@ const mockLoadEnv = {
     mockLoadEnvChecked.mockReturnValue({ env }),
 };
 const mockValidateProjectDir = vi.mocked(validateProjectDir);
-
-// Stub fetch globally
-const mockFetch = vi.fn();
-vi.stubGlobal("fetch", mockFetch);
 
 beforeEach(() => {
   vi.clearAllMocks();

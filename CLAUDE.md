@@ -97,7 +97,10 @@ nothing.
 `v*.*.*`, runs tests, publishes to GitHub Packages and creates the release.
 There is no separate confirmation step — do not push a tag speculatively.
 
-Node floor is `>=20` (`engines`), set by `@hono/node-server` 2.x under the SDK.
+Node range is `^22.22.2 || ^24.15.0 || >=26.0.0` (`engines`), set by `ini` 7, the
+strictest production dependency. Recheck it after a dependency refresh, and run
+the tests on each Node major: `api-call.network.test.ts` sends real requests, and
+an undici mismatch once broke `api_call` on 22 and 24 only.
 
 ## Triaging advisories
 
@@ -105,8 +108,10 @@ Most `npm audit` hits are transitive under the SDK's HTTP/Express transport,
 which never executes here — `StdioServerTransport` is the only transport
 (`src/index.ts`). That argument is usually right and occasionally wrong: a
 `fast-uri` advisory sat under `ajv`, which the SDK uses for JSON Schema
-validation on a live stdio path. It was still unreachable, but only because no
-schema declares `format: "uri"`. Establish *why* each one is unreachable rather
+validation on a live stdio path. It was still unreachable, but only because the
+server hands `ajv` nothing but elicitation schemas, and no tool here elicits
+input. (`api_call`'s `url` does advertise `format: "uri"`; zod validates it, not
+`ajv`.) Establish *why* each one is unreachable rather
 than reusing the transport reasoning.
 
 <!-- sidecar:review-queue -->
