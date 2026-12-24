@@ -62,7 +62,7 @@ function smartPlaceholder(key: string, value: string): string {
 }
 
 /**
- * dotenv's LINE regex, copied verbatim from `dotenv/lib/main.js`. This is the
+ * dotenv's LINE regex, copied verbatim from dotenv's default parser. This is the
  * tokenizer of record: `parse()` is this pattern in a loop. Re-deriving where a
  * value starts and ends by hand kept diverging from it — on the `:` separator,
  * on a trailing `# comment`, on `JSON="{"a":1}"`, on a `\\` run before the

@@ -1,5 +1,25 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `api_call` works on Node 22 and 24. Every request there failed with `fetch failed`, because Node's built-in `fetch` rejects the `undici` 8 `Agent` used for IP pinning. `fetch` and `Agent` now come from the same package. The existing tests stubbed `fetch` and passed regardless; new tests send requests over a real socket and fail against the previous code on both versions.
+
+### Security
+
+- Updated `undici` 8.10.2 → 8.14.1, which fixes a crash reachable through `api_call` (GHSA-qrxm-fqhp-jwvm). A malicious HTTPS endpoint could renegotiate TLS 1.2 with a certificate for a different host and terminate the server process. `api_call` sends requests through undici's `Agent`, so the vulnerable socket handler was live. The `Agent` TLS-options bypass (GHSA-2m5v-pch6-74hx) did not apply: the only option passed is `connect.lookup`, and `connect` is unaffected. The EventSource, WebSocket, SRI, cache and decompress-interceptor advisories cover features this server does not use from the package.
+- `api_call` no longer crashes on a response with excessive content encodings (GHSA-xjj6-f33q-929c). The flaw is in `fetch()`, and `api_call` previously used the copy built into Node, which an npm update cannot patch. It now uses the patched `fetch` from the `undici` package.
+- Updated `zod` 4.6.2 → 4.6.7, which fixes memory exhaustion on unbounded arrays (GHSA-mrhx-c7xc-m3w5). `run_with_env`'s `env_keys` is such an array, reachable only by the connected MCP client.
+- Updated `@modelcontextprotocol/sdk` 1.30.0 → 1.32.3 and lifted the remaining flagged transitive packages. `npm audit` reports 0 vulnerabilities, down from 15. The SDK, `hono`, `@hono/node-server`, `body-parser`, `qs`, `proxy-addr` and `ip-address` advisories concern HTTP transports, OAuth or experimental tasks, none of which this stdio server uses. `cross-spawn` is loaded only by the SDK's stdio *client*. `vite`, `@vitest/mocker` and `source-map-js` are development-only.
+- `fast-uri` 3.1.7 → 3.1.9 was unreachable, but not for the reason given in 1.1.7. `api_call`'s `url` does advertise `format: "uri"`. The SDK server uses `ajv` only to validate elicitation responses, and no tool elicits input.
+
+### Changed
+
+- `engines.node` is now `^22.22.2 || ^24.15.0 || >=26.0.0`. The previous `>=20` was inaccurate: `ini` 7 and `undici` 8 already required newer versions.
+- Updated `dotenv` 17.4.2 → 18.0.10. The default parser's line regex, which `sync_env_example` mirrors, is unchanged. The new fast parser is opt-in per call and is not used.
+- Updated dev dependencies: `vitest` 5.0.0 → 5.1.2, `typescript` 7.0.2 → 7.1.2, `@types/node` 26.5.1 → 26.6.12.
+
 ## [1.2.0] - 2026-09-14
 
 ### Security

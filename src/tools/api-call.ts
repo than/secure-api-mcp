@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isAbsolute } from "node:path";
-import { Agent } from "undici";
+// fetch and Agent must come from the same undici: Node's built-in fetch rejects a mismatched Agent.
+import { Agent, fetch, type Response } from "undici";
 import { loadEnvChecked } from "../env-loader.js";
 import { sanitize } from "../utils/sanitize.js";
 import { validateUrl } from "../security/url-validator.js";
@@ -206,7 +207,7 @@ export async function apiCall(
         signal: controller.signal,
         redirect: "manual",
         ...(dispatcher ? { dispatcher } : {}),
-      } as RequestInit);
+      });
 
       if (!REDIRECT_STATUSES.has(response.status)) break;
 
